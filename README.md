@@ -2,7 +2,7 @@
 
 A full stack online examination platform. Admins build a question bank and schedule timed exams. Students take them, get scored automatically, review their answers and see how they compare with the class.
 
-[![CI](https://github.com/Dev5P/examhub/actions/workflows/ci.yml/badge.svg)](https://github.com/Dev5P/examhub/actions/workflows/ci.yml)
+[![CI](https://github.com/Dev5P/ExamHub/actions/workflows/ci.yml/badge.svg)](https://github.com/Dev5P/ExamHub/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%E2%89%A5%2020.19-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
@@ -139,8 +139,8 @@ erDiagram
 ### Option 1: Docker (fastest)
 
 ```bash
-git clone https://github.com/Dev5P/examhub.git
-cd examhub
+git clone https://github.com/Dev5P/ExamHub.git
+cd ExamHub
 docker compose up --build
 # in a second terminal, once the containers are running:
 docker compose exec api npm run seed          # admin, student, 3 subjects, 30 questions, 3 exams
@@ -225,7 +225,7 @@ The API tests cover valid, invalid and boundary inputs, access control for each 
 
 ## Engineering notes
 
-- **The clock cannot be cheated.** The remaining time is calculated by the database (`NOW()`), not the browser. A submit that arrives after the limit plus a 15 second grace is rejected.
+- **The clock cannot be cheated.** The remaining time is calculated by the database (`NOW()`), not the browser. If a student submits after the limit plus a 15 second grace, answers sent late are ignored, and only the answers autosaved before the deadline are scored.
 - **Submit is a transaction with a row lock.** `SELECT ... FOR UPDATE` stops two simultaneous submits from both being accepted, and scoring is a single SQL `JOIN`.
 - **Double clicks are safe.** A unique key on `(user_id, exam_id)` allows one attempt. If two start requests race, the loser simply resumes the winner's attempt.
 - **Shuffling is safe for scoring.** The server stores the order each student saw (for example `CADB`) and the original letter of the chosen option, so scoring is one SQL comparison and the review shows exactly what the student saw. The shuffle is a Fisher-Yates shuffle in its own class with an injectable random function, which is what makes it unit-testable.
